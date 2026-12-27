@@ -9,6 +9,31 @@ namespace GymManagementSystem.Configurations
         public virtual void Configure(EntityTypeBuilder<T> builder)
         {
             builder.ComplexProperty(m => m.Address);
+            builder.Property(x => x.Name)
+                    .HasColumnType("varchar")
+                    .HasMaxLength(50);
+
+            builder.Property(x => x.Phone)
+                    .HasColumnType("varchar")
+                    .HasMaxLength(11);
+            builder.HasIndex(x => x.Phone)
+                    .IsUnique();
+
+            builder.Property(x => x.Email)
+                    .HasColumnType("varchar")
+                    .HasMaxLength(100);
+            builder.HasIndex(x => x.Email)
+                    .IsUnique();
+
+            builder.ToTable(tb =>
+            {
+                tb.HasCheckConstraint("CheckEmail", "Email LIKE '_%@_%._%'");
+                tb.HasCheckConstraint(
+                    "CK_GymUser_Phone",
+                    "LEN(Phone) = 11 AND (Phone LIKE '010%' OR Phone LIKE '011%' OR Phone LIKE '012%' OR Phone LIKE '015%')"
+            );
+            });
+
         }
     }
 }
